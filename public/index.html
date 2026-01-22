@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>knowledge / wiki</title>
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+  <style>
+    /* Minimal Wireframe Design System */
+
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --muted: #3d4145;
+      --subtle: #5a5f64;
+      --border: #d1d1d1;
+      --hover-bg: #f6f6f7;
+      --code-bg: #f3f4f5;
+    }
+
+    .dark {
+      --background: #0f0f0f;
+      --foreground: #ededed;
+      --muted: #b8b8b8;
+      --subtle: #9a9a9a;
+      --border: #2f2f2f;
+      --hover-bg: #1a1a1a;
+      --code-bg: #171717;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'SF Pro Text', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 150ms, color 150ms;
+    }
+
+    ::selection {
+      background-color: #171717;
+      color: #fafafa;
+    }
+
+    .dark ::selection {
+      background-color: #fafafa;
+      color: #171717;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #d4d4d4;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+      background: #404040;
+    }
+
+    :focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    /* Layout */
+
+    .container {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header */
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--background);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .logo {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-bracket {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .logo-separator {
+      color: var(--muted);
+    }
+
+    .logo-section {
+      color: var(--foreground);
+    }
+
+    .theme-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 6px 12px;
+      transition: all 150ms;
+      border-radius: 4px;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--hover-bg);
+    }
+
+    /* Sidebar */
+
+    .sidebar {
+      width: 320px;
+      border-right: 1px solid var(--border);
+      margin-top: 56px;
+      overflow-y: auto;
+      padding: 16px 0;
+      flex-shrink: 0;
+    }
+
+    .search-container {
+      padding: 0 16px 16px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 150ms;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--foreground);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    .search-results {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .search-result {
+      padding: 10px 12px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--foreground);
+      transition: all 150ms;
+      border-radius: 4px;
+    }
+
+    .search-result:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .search-result-snippet {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+
+    .sidebar-title {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: lowercase;
+      font-weight: normal;
+    }
+
+    .sidebar-item {
+      padding: 8px 16px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--foreground);
+      transition: all 150ms;
+      display: block;
+      border-radius: 4px;
+      margin: 2px 8px;
+      width: calc(100% - 16px);
+    }
+
+    .sidebar-item:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .sidebar-item.active {
+      background-color: var(--foreground);
+      color: var(--background);
+    }
+
+    .index-button {
+      margin: 0 16px 16px 16px;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--foreground);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      text-transform: lowercase;
+      transition: all 150ms;
+      width: calc(100% - 32px);
+      border-radius: 4px;
+    }
+
+    .index-button:hover {
+      background-color: var(--foreground);
+      color: var(--background);
+      border-color: var(--foreground);
+    }
+
+    /* Content */
+
+    .content {
+      flex: 1;
+      margin-top: 56px;
+      padding: 32px 0;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .content.homepage-mode {
+      overflow-y: hidden;
+    }
+
+    .content-wrapper {
+      max-width: 896px;
+      width: 100%;
+      padding: 0 48px;
+      margin: 0 272px 0 0; /* Right margin = TOC width (240px) + TOC right edge (32px) */
+    }
+
+    .content-wrapper.homepage-wrapper {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 64px 24px;
+    }
+
+    /* Homepage */
+    .homepage {
+      max-width: 680px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    .homepage-title {
+      font-size: 48px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+      color: var(--foreground);
+      flex-shrink: 0;
+    }
+
+    .homepage-version {
+      font-size: 18px;
+      color: var(--muted);
+      font-weight: normal;
+    }
+
+    .homepage-search {
+      margin: 24px 0 16px;
+      max-width: 560px;
+      width: 100%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .homepage-search-input {
+      width: 100%;
+      padding: 14px 20px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 16px;
+      border-radius: 8px;
+      transition: all 150ms;
+    }
+
+    .homepage-search-input:focus {
+      outline: none;
+      border-color: var(--foreground);
+      background: var(--background);
+    }
+
+    .homepage-search-input::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    .homepage-search-helper {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .homepage-search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+    }
+
+    .homepage-search-result {
+      padding: 14px 20px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--foreground);
+      transition: all 150ms;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .homepage-search-result:last-child {
+      border-bottom: none;
+    }
+
+    .homepage-search-result:hover,
+    .homepage-search-result.focused {
+      background: var(--hover-bg);
+    }
+
+    .homepage-search-result-snippet {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .homepage-search-empty {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .homepage-recent-changes {
+      width: 100%;
+      max-width: 560px;
+      margin: 16px 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .homepage-section-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      color: var(--foreground);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .recent-changes-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .recent-changes-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .recent-changes-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .recent-changes-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .recent-changes-list::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    .recent-change-item {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .recent-change-item:hover {
+      background-color: var(--hover-bg);
+      border-color: var(--foreground);
+    }
+
+    .recent-change-content {
+      flex: 1;
+    }
+
+    .recent-change-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--foreground);
+      margin-bottom: 4px;
+    }
+
+    .recent-change-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .recent-change-time {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: 16px;
+    }
+
+    .homepage-footer {
+      text-align: center;
+      padding: 16px 0 0;
+      flex-shrink: 0;
+    }
+
+    .homepage-footer-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .homepage-footer-count {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: -0.02em;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-metadata {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .related-pages {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .related-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: lowercase;
+    }
+
+    .related-item {
+      padding: 10px 16px;
+      margin-bottom: 4px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--foreground);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 150ms;
+      width: 100%;
+      text-align: left;
+      border-radius: 4px;
+    }
+
+    .related-item:hover {
+      background-color: var(--foreground);
+      color: var(--background);
+    }
+
+    .markdown-content {
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .markdown-content h1,
+    .markdown-content h2,
+    .markdown-content h3,
+    .markdown-content h4,
+    .markdown-content h5,
+    .markdown-content h6 {
+      margin: 32px 0 16px 0;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .markdown-content h1 { font-size: 28px; }
+    .markdown-content h2 {
+      font-size: 22px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .markdown-content h3 { font-size: 18px; }
+    .markdown-content h4 { font-size: 16px; }
+
+    .markdown-content p {
+      margin-bottom: 16px;
+    }
+
+    .markdown-content ul,
+    .markdown-content ol {
+      margin-bottom: 16px;
+      padding-left: 24px;
+    }
+
+    .markdown-content li {
+      margin-bottom: 8px;
+    }
+
+    .markdown-content code {
+      background-color: var(--code-bg);
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 14px;
+      border-radius: 3px;
+    }
+
+    .markdown-content pre {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    .markdown-content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    .markdown-content a {
+      color: var(--foreground);
+      text-decoration: underline;
+      text-decoration-color: var(--muted);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      transition: text-decoration-color 150ms;
+    }
+
+    .markdown-content a:hover {
+      text-decoration-color: var(--foreground);
+    }
+
+    .markdown-content .wikilink {
+      color: var(--foreground);
+      text-decoration: underline;
+      text-decoration-color: var(--muted);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: text-decoration-color 150ms;
+    }
+
+    .markdown-content .wikilink:hover {
+      text-decoration-color: var(--foreground);
+    }
+
+    .markdown-content blockquote {
+      border-left: 2px solid var(--border);
+      padding-left: 16px;
+      margin: 16px 0;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .markdown-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    .markdown-content th,
+    .markdown-content td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .markdown-content th {
+      font-weight: 500;
+      background-color: var(--hover-bg);
+    }
+
+    .markdown-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    .markdown-content strong {
+      font-weight: 500;
+    }
+
+    .loading {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 32px;
+    }
+
+    .loading::after {
+      content: '•••';
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: none;
+    }
+
+    .breadcrumb-link {
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 150ms;
+    }
+
+    .breadcrumb-link:hover {
+      color: var(--foreground);
+    }
+
+    .breadcrumb-separator {
+      color: var(--subtle);
+    }
+
+    /* Search feedback */
+    .search-helper {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .search-empty {
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .search-result.focused {
+      background-color: var(--hover-bg);
+      outline: 2px solid var(--foreground);
+      outline-offset: -2px;
+    }
+
+    /* Category grouping in sidebar */
+    .category-group {
+      margin-bottom: 16px;
+    }
+
+    .category-title {
+      padding: 8px 16px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    /* Table of Contents */
+    .toc-sidebar {
+      width: 240px;
+      position: fixed;
+      top: 88px;
+      right: 32px;
+      height: fit-content;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 6px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 4px 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 150ms;
+      line-height: 1.5;
+    }
+
+    .toc-link:hover {
+      color: var(--foreground);
+    }
+
+    .toc-link.active {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    .toc-item.level-2 .toc-link {
+      padding-left: 0;
+    }
+
+    .toc-item.level-3 .toc-link {
+      padding-left: 12px;
+      font-size: 12px;
+    }
+
+    .toc-item.level-4 .toc-link {
+      padding-left: 24px;
+      font-size: 12px;
+    }
+
+    /* User Menu Styles */
+    .user-menu-wrapper {
+      position: relative;
+    }
+
+    .user-menu-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: none;
+      color: var(--foreground);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 150ms;
+      min-width: 40px;
+    }
+
+    .user-menu-button:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .user-menu-button.open {
+      background-color: var(--hover-bg);
+    }
+
+    .user-avatar {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .user-menu-caret {
+      display: none;
+    }
+
+    .user-menu-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 240px;
+      background-color: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: all 150ms;
+      z-index: 1000;
+    }
+
+    .user-menu-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .user-menu-section {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-menu-section:last-child {
+      border-bottom: none;
+    }
+
+    .user-menu-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--foreground);
+      padding: 0 16px;
+      margin-bottom: 4px;
+    }
+
+    .user-menu-email {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 0 16px;
+      margin-bottom: 8px;
+    }
+
+    .user-menu-muted {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 0 16px;
+    }
+
+    .user-menu-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: lowercase;
+      padding: 0 16px;
+      margin-bottom: 8px;
+    }
+
+    .user-menu-link {
+      display: block;
+      padding: 8px 16px;
+      font-size: 14px;
+      color: var(--foreground);
+      text-decoration: none;
+      transition: background-color 150ms;
+    }
+
+    .user-menu-link:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .user-menu-signout {
+      width: calc(100% - 32px);
+      margin: 0 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: none;
+      color: var(--foreground);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: center;
+      transition: all 150ms;
+    }
+
+    .user-menu-signout:hover {
+      background-color: var(--foreground);
+      color: var(--background);
+    }
+  </style>
+</head>
+<body x-data="wiki()" x-init="init()" :class="{ 'dark': theme === 'dark' }">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-bracket">[</span>
+      <span>knowledge</span>
+      <span class="logo-separator">/</span>
+      <span class="logo-section">wiki</span>
+      <span class="logo-bracket">]</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <button
+        class="theme-toggle"
+        @click="toggleTheme()"
+        x-text="theme === 'dark' ? '○' : '●'"
+        title="toggle theme"
+      ></button>
+      <div id="user-menu-container"></div>
+    </div>
+  </header>
+
+  <!-- Container -->
+  <div class="container">
+
+    <!-- Sidebar -->
+    <nav class="sidebar" x-show="currentPage">
+      <!-- Search -->
+      <div class="search-container">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="search pages..."
+          x-model="searchQuery"
+          @input="debounceSearch()"
+          @keydown.escape="clearSearch()"
+          @keydown.down="focusNextResult($event)"
+          @keydown.up="focusPrevResult($event)"
+          @keydown.enter="selectFocusedResult($event)"
+          x-ref="searchInput"
+        />
+        <div class="search-helper" x-show="searchQuery.length > 0 && searchQuery.length < 2">
+          type <span x-text="2 - searchQuery.length"></span> more character<span x-show="searchQuery.length === 0">s</span>
+        </div>
+        <div class="search-results" x-show="searchResults.length > 0 || (searchQuery.length >= 2 && searchQuery.length > 0)">
+          <template x-for="(result, index) in searchResults" :key="result.slug">
+            <button
+              class="search-result"
+              :class="{ 'focused': focusedResultIndex === index }"
+              @click="loadPage(result.slug); clearSearch();"
+              @keydown.down="focusNextResult($event)"
+              @keydown.up="focusPrevResult($event)"
+            >
+              <div x-text="result.title"></div>
+              <div class="search-result-snippet" x-text="result.snippet" x-show="result.snippet"></div>
+            </button>
+          </template>
+          <div class="search-empty" x-show="searchQuery.length >= 2 && searchResults.length === 0">
+            no results found
+          </div>
+        </div>
+      </div>
+
+      <!-- Index Button -->
+      <button
+        class="index-button"
+        @click="loadIndex()"
+      >
+        show all pages
+      </button>
+
+      <!-- Navigation: Grouped by primary tag -->
+      <template x-for="(group, category) in groupedPages" :key="category">
+        <div class="category-group">
+          <div class="category-title" x-text="formatCategory(category)"></div>
+          <template x-for="page in group" :key="page.slug">
+            <button
+              class="sidebar-item"
+              :class="{ 'active': currentPage === page.slug }"
+              @click="loadPage(page.slug)"
+              x-text="formatPageTitle(page.title)"
+            ></button>
+          </template>
+        </div>
+      </template>
+    </nav>
+
+    <!-- Content -->
+    <main class="content" :class="{ 'homepage-mode': !currentPage }">
+      <div class="content-wrapper" :class="{ 'homepage-wrapper': !currentPage }">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb" x-show="currentPage">
+          <a class="breadcrumb-link" @click="clearPage()">knowledge</a>
+          <span class="breadcrumb-separator">/</span>
+          <span>wiki</span>
+          <span class="breadcrumb-separator">/</span>
+          <span x-text="currentPage ? currentPage.replace(/-/g, ' ') : ''"></span>
+        </div>
+
+        <!-- Homepage -->
+        <div class="homepage" x-show="!currentPage">
+          <h1 class="homepage-title">
+            knowledge wiki <span class="homepage-version">v1.0</span>
+          </h1>
+
+          <div class="homepage-search">
+            <input
+              type="text"
+              class="homepage-search-input"
+              placeholder="search pages..."
+              x-model="searchQuery"
+              @input="debounceSearch()"
+              @keydown.escape="clearSearch()"
+              @keydown.down="focusNextResult($event)"
+              @keydown.up="focusPrevResult($event)"
+              @keydown.enter="selectFocusedResult($event)"
+            />
+            <div class="homepage-search-helper" x-show="searchQuery.length > 0 && searchQuery.length < 2">
+              type <span x-text="2 - searchQuery.length"></span> more character<span x-show="searchQuery.length === 0">s</span>
+            </div>
+            <div class="homepage-search-results" x-show="searchResults.length > 0 || (searchQuery.length >= 2 && searchQuery.length > 0)">
+              <template x-for="(result, index) in searchResults" :key="result.slug">
+                <button
+                  class="homepage-search-result"
+                  :class="{ 'focused': focusedResultIndex === index }"
+                  @click="loadPage(result.slug); clearSearch();"
+                  @keydown.down="focusNextResult($event)"
+                  @keydown.up="focusPrevResult($event)"
+                >
+                  <div x-text="formatPageTitle(result.title)"></div>
+                  <div class="homepage-search-result-snippet" x-text="result.snippet" x-show="result.snippet"></div>
+                </button>
+              </template>
+              <div class="homepage-search-empty" x-show="searchQuery.length >= 2 && searchResults.length === 0">
+                no results found
+              </div>
+            </div>
+          </div>
+
+          <div class="homepage-recent-changes" x-show="recentPages.length > 0">
+            <h2 class="homepage-section-title">recent changes</h2>
+            <ul class="recent-changes-list">
+              <template x-for="page in recentPages" :key="page.slug">
+                <li class="recent-change-item" @click="loadPage(page.slug)">
+                  <div class="recent-change-content">
+                    <div class="recent-change-title" x-text="formatPageTitle(page.title)"></div>
+                    <div class="recent-change-meta" x-text="getChangeLabel(page)">
+                    </div>
+                  </div>
+                  <div class="recent-change-time" x-text="getRelativeTime(page.frontmatter?.updated || page.frontmatter?.created || page.modified)"></div>
+                </li>
+              </template>
+            </ul>
+          </div>
+
+          <div class="homepage-footer">
+            <div class="homepage-footer-label">pages available</div>
+            <div class="homepage-footer-count" x-text="pages.length.toLocaleString()"></div>
+          </div>
+        </div>
+
+        <!-- Page Content -->
+        <div id="content" hx-target="this" hx-swap="innerHTML" x-show="currentPage">
+        </div>
+      </div>
+
+      <!-- Table of Contents -->
+      <aside class="toc-sidebar" x-show="tocItems.length > 0">
+        <div class="toc-title">in this article</div>
+        <ul class="toc-list">
+          <template x-for="item in tocItems" :key="item.id">
+            <li class="toc-item" :class="`level-${item.level}`">
+              <a
+                class="toc-link"
+                :class="{ 'active': activeTocId === item.id }"
+                @click.prevent="scrollToHeading(item.id)"
+                x-text="item.text"
+              ></a>
+            </li>
+          </template>
+        </ul>
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    function wiki() {
+      return {
+        theme: localStorage.getItem('theme') || 'light',
+        loading: false,
+        pages: [],
+        categories: {},
+        index: null,
+        currentPage: null,
+        searchQuery: '',
+        searchResults: [],
+        searchTimeout: null,
+        focusedResultIndex: -1,
+        tocItems: [],
+        activeTocId: null,
+
+        get groupedPages() {
+          // Group pages by their primary tag for cleaner sidebar navigation
+          const groups = {};
+
+          this.pages
+            .filter(p => !p.filename.startsWith('_') && !p.filename.startsWith('README'))
+            .forEach(page => {
+              const primaryTag = page.frontmatter?.tags?.[0] || 'uncategorized';
+              if (!groups[primaryTag]) {
+                groups[primaryTag] = [];
+              }
+              groups[primaryTag].push(page);
+            });
+
+          // Sort categories alphabetically and convert to array of entries
+          const sortedEntries = Object.entries(groups).sort((a, b) =>
+            a[0].localeCompare(b[0])
+          );
+
+          // Convert back to object
+          return Object.fromEntries(sortedEntries);
+        },
+
+        get recentPages() {
+          // Get 10 most recently modified pages
+          return this.pages
+            .filter(p => !p.filename.startsWith('_') && !p.filename.startsWith('README'))
+            .sort((a, b) => {
+              const aDate = new Date(a.frontmatter?.updated || a.frontmatter?.created || a.modified);
+              const bDate = new Date(b.frontmatter?.updated || b.frontmatter?.created || b.modified);
+              return bDate - aDate;
+            })
+            .slice(0, 10);
+        },
+
+        getRelativeTime(date) {
+          const now = new Date();
+          const then = new Date(date);
+          const seconds = Math.floor((now - then) / 1000);
+
+          if (seconds < 60) return 'just now';
+          if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+          if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+          if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`;
+          if (seconds < 2592000) return `${Math.floor(seconds / 604800)} weeks ago`;
+          if (seconds < 31536000) return `${Math.floor(seconds / 2592000)} months ago`;
+          return `${Math.floor(seconds / 31536000)} years ago`;
+        },
+
+        getChangeLabel(page) {
+          const created = page.frontmatter?.created;
+          const updated = page.frontmatter?.updated;
+
+          // If no updated date, or created and updated are the same, show "created"
+          if (!updated || created === updated) {
+            return 'created';
+          }
+
+          return 'updated';
+        },
+
+        formatCategory(category) {
+          // Remove dashes, keep uppercase
+          return category.replace(/-/g, ' ').toUpperCase();
+        },
+
+        formatPageTitle(title) {
+          // List of acronyms that should always be uppercase
+          const acronyms = ['AI', 'AMR', 'OKR', 'OKRS', 'CEO', 'CTO', 'API', 'SDK', 'ML', 'GPU', 'CPU', 'FPGA', 'IMU', 'SLAM', 'LIDAR', 'RGB', 'ToF', 'ROS', 'MCP', 'VIP', 'HBM', 'SLT', 'TAM', 'R&D', 'PBIT', 'ERP', 'CRM'];
+
+          // Proper names that should have first letter capitalized
+          const properNouns = ['Teradyne', 'Analog', 'Devices', 'NVIDIA', 'Tesla', 'Google', 'Microsoft', 'Amazon', 'Intel', 'RealSense', 'Jetson', 'Orin', 'PyTorch', 'TensorFlow', 'Rviz', 'Kalman', 'Ethernet', 'Linux', 'Windows', 'GitHub', 'GitLab', 'Docker', 'Kubernetes', 'Python', 'JavaScript', 'TypeScript', 'React', 'Angular', 'Vue', 'Node', 'Ubuntu', 'Debian', 'RedHat', 'Arduino', 'Raspberry', 'STMicroelectronics', 'Bosch', 'Universal', 'Robots', 'MiR', 'Dawn', 'PalletJack', 'Cursor', 'Claude', 'ChatGPT', 'Gemini', 'Copilot', 'Anthropic', 'OpenAI', 'DeepMind', 'Shopify', 'Salesforce', 'Jira', 'Confluence', 'Slack', 'Zoom', 'Excel', 'PowerPoint', 'Outlook', 'Adobe', 'Photoshop', 'Illustrator', 'Figma', 'Sketch', 'InVision', 'Miro', 'Notion', 'Asana', 'Trello', 'Monday', 'Basecamp', 'ClickUp', 'Airtable', 'Zapier', 'IFTTT', 'Webhook', 'GraphQL', 'REST', 'SOAP', 'JSON', 'XML', 'YAML', 'CSV', 'SQL', 'NoSQL', 'MongoDB', 'PostgreSQL', 'MySQL', 'Redis', 'Elasticsearch', 'Kibana', 'Grafana', 'Prometheus', 'Datadog', 'Splunk', 'NewRelic', 'PagerDuty', 'StatusPage', 'LaunchDarkly', 'Optimizely', 'Segment', 'Mixpanel', 'Amplitude', 'Heap', 'Hotjar', 'FullStory', 'LogRocket', 'Sentry', 'Rollbar', 'Bugsnag', 'Honeybadger', 'Airbrake', 'Raygun', 'AppDynamics', 'Dynatrace', 'Instana', 'SignalFx', 'Sumo', 'Logic', 'Loggly', 'Papertrail', 'CloudWatch', 'Stackdriver', 'Azure', 'AWS', 'GCP', 'Heroku', 'Netlify', 'Vercel', 'DigitalOcean', 'Linode', 'Vultr', 'OVH', 'Hetzner', 'Scaleway', 'Cloudflare', 'Fastly', 'Akamai', 'CloudFront', 'KeyCDN', 'BunnyCDN', 'StackPath', 'MaxCDN', 'Incapsula', 'Imperva', 'Sucuri', 'Wordfence', 'Akismet', 'Recaptcha', 'HCaptcha', 'Turnstile', 'Auth0', 'Okta', 'OneLogin', 'Duo', 'Authy', 'YubiKey', 'LastPass', 'Keeper', 'Dashlane', 'Bitwarden', 'NordPass', 'Proton', 'Tutanota', 'Mailchimp', 'Sendinblue', 'ConvertKit', 'ActiveCampaign', 'HubSpot', 'Marketo', 'Pardot', 'Eloqua', 'Mailgun', 'SendGrid', 'Postmark', 'SparkPost', 'Mandrill', 'Twilio', 'Vonage', 'Plivo', 'MessageBird', 'Bandwidth', 'SignalWire', 'Telnyx', 'Flowroute', 'Nexmo', 'Sinch', 'Infobip', 'ClickSend', 'BulkSMS', 'Textlocal', 'SMSGlobal', 'Esendex', 'Nexmo', 'Plivo', 'Telnyx', 'Bandwidth', 'Voxbone', 'Didww', 'Voip', 'Skype', 'WhatsApp', 'Telegram', 'Signal', 'Viber', 'Line', 'WeChat', 'Snapchat', 'TikTok', 'Instagram', 'Facebook', 'Twitter', 'LinkedIn', 'Pinterest', 'Reddit', 'Quora', 'Medium', 'Substack', 'Ghost', 'WordPress', 'Drupal', 'Joomla', 'Wix', 'Squarespace', 'Webflow', 'Elementor', 'Divi', 'Beaver', 'Builder', 'Oxygen', 'Bricks', 'Gutenberg', 'ACF', 'Yoast', 'RankMath', 'AIOSEO', 'SEMrush', 'Ahrefs', 'Moz', 'Majestic', 'Serpstat', 'SpyFu', 'Ubersuggest', 'AnswerThePublic', 'BuzzSumo', 'SimilarWeb', 'Alexa', 'Quantcast', 'Comscore', 'Nielsen', 'Google', 'Analytics', 'Tag', 'Manager', 'Search', 'Console', 'Bing', 'Webmaster', 'Yandex', 'Metrika', 'Baidu', 'Tongji', 'Matomo', 'Plausible', 'Fathom', 'Simple', 'GoAccess', 'Clicky', 'StatCounter', 'Woopra', 'Kissmetrics', 'Crazy', 'Egg', 'Mouseflow', 'Lucky', 'Orange', 'SessionCam', 'Smartlook', 'Clarity', 'VWO', 'Google', 'Optimize', 'AB', 'Tasty', 'Convert', 'Omniconvert', 'SiteSpect', 'Kameleoon', 'Dynamic', 'Yield', 'Monetate', 'Qubit', 'Unbounce', 'Instapage', 'Landingi', 'Leadpages', 'ClickFunnels', 'Kartra', 'Builderall', 'Systeme', 'GetResponse', 'AWeber', 'Constant', 'Contact', 'Campaign', 'Monitor', 'iContact', 'Mad', 'Mimi', 'Benchmark', 'Email', 'Vertical', 'Response', 'Emma', 'Campaigner', 'SendPulse', 'Moosend', 'Omnisend', 'Drip', 'Klaviyo', 'Iterable', 'Braze', 'Customer', 'Leanplum', 'Airship', 'OneSignal', 'Pushwoosh', 'Pushbots', 'Firebase', 'Cloud', 'Messaging', 'Apple', 'Push', 'Notification', 'Service', 'Amazon', 'SNS', 'Pusher', 'Channels', 'Beams', 'Ably', 'PubNub', 'Stream', 'SendBird', 'TalkJS', 'Intercom', 'Drift', 'Zendesk', 'Freshdesk', 'Help', 'Scout', 'Kayako', 'LiveAgent', 'LiveChat', 'Tidio', 'Crisp', 'Olark', 'Pure', 'Chat', 'Tawk', 'Chaport', 'Userlike', 'Smartsupp', 'Chatra', 'JivoChat', 'HelpCrunch', 'Acquire', 'Helpshift', 'Ada', 'Yellow', 'Messenger', 'ManyChat', 'MobileMonkey', 'Chatfuel', 'Botsify', 'Landbot', 'Typeform', 'Jotform', 'Wufoo', 'Cognito', 'Forms', 'Formstack', 'Formsite', 'FormAssembly', 'Formidable', 'Gravity', 'WPForms', 'Ninja', 'Contact', 'Form', 'Caldera', 'Fluent', 'Paperform', 'Tally', 'Fillout', 'Reform', 'Feathery', 'Involve', 'Me', 'SurveyMonkey', 'Qualtrics', 'Survey', 'Gizmo', 'Question', 'Pro', 'Checkbox', 'Alchemer', 'Snap', 'Surveys', 'Key', 'Survey', 'Survicate', 'Refiner', 'Hotjar', 'Surveys', 'Delighted', 'Wootric', 'AskNicely', 'Promoter', 'Retently', 'CustomerGauge', 'Satismeter', 'Simplesat', 'Nicereply', 'Mopinion', 'Usabilla', 'UserTesting', 'UserZoom', 'Validately', 'Lookback', 'Maze', 'UsabilityHub', 'Optimal', 'Workshop', 'Crazy', 'Egg', 'Ethnio', 'Respondent', 'User', 'Interviews', 'Great', 'Question', 'Dovetail', 'Aurelius', 'Reframer', 'Condens', 'Handrail', 'Savio', 'Productboard', 'Aha', 'ProdPad', 'Roadmunk', 'airfocus', 'Craft', 'ProductPlan', 'Dragonboat', 'LaunchDarkly', 'Split', 'Harness', 'Unleash', 'Bullet', 'Train', 'Flagsmith', 'ConfigCat', 'DevCycle', 'Statsig', 'GrowthBook', 'Eppo', 'Prefab', 'Tggl', 'Flipt', 'FeatBit', 'Unleash'];
+
+          // Split title into words
+          const words = title.toLowerCase().replace(/-/g, ' ').split(' ');
+
+          return words.map((word, index) => {
+            // First, check if word matches an acronym (case insensitive)
+            const upperWord = word.toUpperCase();
+            if (acronyms.includes(upperWord)) {
+              return upperWord;
+            }
+
+            // Check if word is a proper noun
+            const capitalizedWord = word.charAt(0).toUpperCase() + word.slice(1);
+            if (properNouns.includes(capitalizedWord)) {
+              return capitalizedWord;
+            }
+
+            // First word always capitalized
+            if (index === 0) {
+              return capitalizedWord;
+            }
+
+            // Keep other words lowercase
+            return word;
+          }).join(' ');
+        },
+
+        async init() {
+          // Apply saved theme
+          if (this.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+
+          // Load wiki index
+          await this.refresh();
+
+          // Set up wikilink click handler
+          document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('wikilink')) {
+              e.preventDefault();
+              const slug = e.target.getAttribute('data-slug');
+              if (slug) {
+                this.loadPage(slug);
+              }
+            }
+          });
+
+          // Global keyboard shortcuts
+          document.addEventListener('keydown', (e) => {
+            // "/" to focus search
+            if (e.key === '/' && !e.target.matches('input, textarea')) {
+              e.preventDefault();
+              this.$refs.searchInput?.focus();
+            }
+
+            // Escape to go back to empty state when not in search
+            if (e.key === 'Escape' && this.currentPage && !this.searchQuery) {
+              this.clearPage();
+            }
+          });
+
+          // HTMX loading indicators
+          document.body.addEventListener('htmx:beforeRequest', () => {
+            document.getElementById('content').innerHTML = '<div class="loading">loading page</div>';
+          });
+
+          // HTMX after content loaded - extract TOC
+          document.body.addEventListener('htmx:afterSwap', () => {
+            this.extractTOC();
+            this.setupScrollSpy();
+          });
+        },
+
+        toggleTheme() {
+          this.theme = this.theme === 'dark' ? 'light' : 'dark';
+          localStorage.setItem('theme', this.theme);
+
+          if (this.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        },
+
+        async refresh() {
+          this.loading = true;
+
+          try {
+            const response = await fetch('/api/wiki/index');
+            const data = await response.json();
+            this.pages = data.pages || [];
+            this.categories = data.categories || {};
+            this.index = data.index;
+          } catch (error) {
+            console.error('Failed to refresh wiki:', error);
+          } finally {
+            this.loading = false;
+          }
+        },
+
+        loadPage(slug) {
+          this.currentPage = slug;
+
+          // Use HTMX to load content
+          htmx.ajax('GET', `/content/wiki/${slug}`, {
+            target: '#content',
+            swap: 'innerHTML'
+          });
+
+          // Scroll sidebar to show active page
+          this.$nextTick(() => {
+            this.scrollSidebarToActive();
+          });
+        },
+
+        scrollSidebarToActive() {
+          const sidebar = document.querySelector('.sidebar');
+          const activeItem = document.querySelector('.sidebar-item.active');
+
+          if (sidebar && activeItem) {
+            const sidebarRect = sidebar.getBoundingClientRect();
+            const itemRect = activeItem.getBoundingClientRect();
+
+            // Check if item is not fully visible
+            const isAbove = itemRect.top < sidebarRect.top;
+            const isBelow = itemRect.bottom > sidebarRect.bottom;
+
+            if (isAbove || isBelow) {
+              // Scroll the active item into view with some padding
+              activeItem.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+              });
+            }
+          }
+        },
+
+        loadIndex() {
+          if (!this.index) return;
+
+          const contentEl = document.getElementById('content');
+          contentEl.innerHTML = `
+            <div class="page-header">
+              <h1 class="page-title">knowledge base index</h1>
+            </div>
+            <div class="markdown-content">
+              ${this.index.html}
+            </div>
+          `;
+
+          this.currentPage = null;
+        },
+
+        handleIndexClick(event) {
+          // Handle clicks on links in the index
+          if (event.target.tagName === 'STRONG') {
+            const text = event.target.textContent;
+            const slug = text.replace(/\.md$/, '');
+            event.preventDefault();
+            this.loadPage(slug);
+          }
+        },
+
+        debounceSearch() {
+          if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+          }
+
+          this.searchTimeout = setTimeout(() => {
+            this.search();
+          }, 300);
+        },
+
+        async search() {
+          if (!this.searchQuery || this.searchQuery.length < 2) {
+            this.searchResults = [];
+            return;
+          }
+
+          try {
+            const response = await fetch(`/api/wiki/search?q=${encodeURIComponent(this.searchQuery)}`);
+            const data = await response.json();
+            this.searchResults = data.results || [];
+          } catch (error) {
+            console.error('Search failed:', error);
+            this.searchResults = [];
+          }
+        },
+
+        clearSearch() {
+          this.searchQuery = '';
+          this.searchResults = [];
+          this.focusedResultIndex = -1;
+        },
+
+        clearPage() {
+          this.currentPage = null;
+          // Homepage will show automatically via x-show="!currentPage"
+        },
+
+        focusNextResult(event) {
+          event.preventDefault();
+          if (this.searchResults.length === 0) return;
+
+          this.focusedResultIndex = (this.focusedResultIndex + 1) % this.searchResults.length;
+        },
+
+        focusPrevResult(event) {
+          event.preventDefault();
+          if (this.searchResults.length === 0) return;
+
+          this.focusedResultIndex = this.focusedResultIndex <= 0
+            ? this.searchResults.length - 1
+            : this.focusedResultIndex - 1;
+        },
+
+        selectFocusedResult(event) {
+          event.preventDefault();
+          if (this.focusedResultIndex >= 0 && this.focusedResultIndex < this.searchResults.length) {
+            const result = this.searchResults[this.focusedResultIndex];
+            this.loadPage(result.slug);
+            this.clearSearch();
+          }
+        },
+
+        extractTOC() {
+          // Extract headings from the markdown content
+          const content = document.querySelector('.markdown-content');
+          if (!content) {
+            this.tocItems = [];
+            return;
+          }
+
+          const headings = content.querySelectorAll('h2, h3, h4');
+          this.tocItems = Array.from(headings).map((heading, index) => {
+            // Add ID to heading if it doesn't have one
+            if (!heading.id) {
+              heading.id = `heading-${index}`;
+            }
+
+            return {
+              id: heading.id,
+              text: heading.textContent,
+              level: parseInt(heading.tagName.substring(1))
+            };
+          });
+        },
+
+        scrollToHeading(id) {
+          const element = document.getElementById(id);
+          const contentEl = document.querySelector('.content');
+          if (element && contentEl) {
+            // Scroll with offset for fixed header
+            const offset = 80;
+            const elementPosition = element.getBoundingClientRect().top;
+            const contentPosition = contentEl.getBoundingClientRect().top;
+            const scrollTop = contentEl.scrollTop;
+            const targetScrollTop = scrollTop + elementPosition - contentPosition - offset;
+
+            contentEl.scrollTo({
+              top: targetScrollTop,
+              behavior: 'smooth'
+            });
+
+            // Update active TOC item
+            this.activeTocId = id;
+          }
+        },
+
+        setupScrollSpy() {
+          // Remove existing scroll listener if any
+          if (this.scrollSpyListener) {
+            document.querySelector('.content').removeEventListener('scroll', this.scrollSpyListener);
+          }
+
+          // Create new scroll listener
+          this.scrollSpyListener = () => {
+            if (this.tocItems.length === 0) return;
+
+            const contentEl = document.querySelector('.content');
+            const scrollPosition = contentEl.scrollTop + 100; // Offset for header
+
+            // Find the current heading
+            for (let i = this.tocItems.length - 1; i >= 0; i--) {
+              const item = this.tocItems[i];
+              const element = document.getElementById(item.id);
+
+              if (element) {
+                const rect = element.getBoundingClientRect();
+                const absoluteTop = rect.top + contentEl.scrollTop;
+
+                if (absoluteTop <= scrollPosition) {
+                  this.activeTocId = item.id;
+                  break;
+                }
+              }
+            }
+          };
+
+          // Attach scroll listener
+          document.querySelector('.content').addEventListener('scroll', this.scrollSpyListener);
+        }
+      };
+    }
+  </script>
+
+  <!-- User Menu -->
+  <script src="/user-menu.js"></script>
+
+</body>
+</html>
