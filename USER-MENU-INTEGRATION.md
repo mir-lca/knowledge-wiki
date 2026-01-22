@@ -56,11 +56,11 @@ The user menu is configured via the CONFIG object in `user-menu.js`:
 ```javascript
 const CONFIG = {
   currentAppId: 'wiki',
-  repoUrl: 'https://github.com/mir-lca/ai-adoption-dashboard',
+  repoUrl: 'https://github.com/mir-lca/knowledge-wiki',
   azureResources: [
     {
       label: 'Wiki App Service',
-      href: 'https://portal.azure.com/#resource/...'
+      href: 'https://portal.azure.com/#@teradyne.com/resource/subscriptions/fbc14e76-650e-4485-b7a7-ed52038aee03/resourceGroups/rg-shared-reports/providers/Microsoft.Web/sites/app-knowledge-wiki'
     }
   ]
 };

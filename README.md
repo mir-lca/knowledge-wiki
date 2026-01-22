@@ -2,6 +2,10 @@
 
 Wikipedia-style web interface for the 05-knowledge directory.
 
+**Repository:** https://github.com/mir-lca/knowledge-wiki
+**Deployment:** https://app-knowledge-wiki.azurewebsites.net
+**Azure Resource:** [rg-shared-reports](https://portal.azure.com/#@teradyne.com/resource/subscriptions/fbc14e76-650e-4485-b7a7-ed52038aee03/resourceGroups/rg-shared-reports/overview)
+
 ## Features
 
 - **Search**: Full-text search across all wiki pages with scoring (title, aliases, tags, content)
